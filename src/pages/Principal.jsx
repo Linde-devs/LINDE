@@ -53,7 +53,7 @@ export default function Principal() {
   useEffect(() => {
     if (!registraPredios) return
     api('/predios')
-      .then(setHistorial)
+      .then((lista) => setHistorial([...lista].sort((a, b) => b.id - a.id)))
       .catch(() => setHistorial([]))
   }, [api, registraPredios])
 
