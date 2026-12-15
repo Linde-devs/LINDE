@@ -8,6 +8,10 @@ const RUNPA = /^[0-9A-Za-z-]{1,20}$/
 const TELEFONO = /^\+?\d{7,12}$/
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+// Mismo rango que la API (ServicioPredios): ni 0,01 ha ni superficies imposibles.
+export const SUPERFICIE_MINIMA_HA = 0.1
+export const SUPERFICIE_MAXIMA_HA = 5000
+
 // Número del título ejecutorial del INRA: tipo de título, NAL y el número (por ejemplo SPP-NAL-070167).
 // Se aceptan minúsculas y espacios en lugar de guiones; la API lo guarda normalizado.
 export const normalizarTitulo = (t) => (t ?? '').trim().toUpperCase().replace(/[\s_\-–]+/g, '-').replace(/^-|-$/g, '')
@@ -62,7 +66,8 @@ export function validarPredio(d, { requiereProductor = false } = {}) {
 
   const superficie = numero(d.superficieDeclaradaHa)
   if (!String(d.superficieDeclaradaHa).trim()) errores.superficieDeclaradaHa = 'Ingresa la superficie declarada.'
-  else if (!(superficie > 0)) errores.superficieDeclaradaHa = 'La superficie debe ser mayor a cero.'
+  else if (!(superficie >= SUPERFICIE_MINIMA_HA && superficie <= SUPERFICIE_MAXIMA_HA))
+    errores.superficieDeclaradaHa = 'La superficie declarada debe estar entre 0,1 y 5.000 ha.'
   else if (tieneMasDeDosDecimales(d.superficieDeclaradaHa)) errores.superficieDeclaradaHa = 'Máximo 2 decimales.'
 
   if (String(d.desmonteDeclaradoHa).trim()) {
@@ -77,7 +82,8 @@ export function validarPredio(d, { requiereProductor = false } = {}) {
   const ci = (d.titularCi ?? '').trim()
   const titulada = String(d.superficieTituladaHa ?? '').trim()
   if (ci && !/^\d{5,10}$/.test(ci)) errores.titularCi = 'El CI debe tener de 5 a 10 dígitos.'
-  if (titulada && !(numero(titulada) > 0)) errores.superficieTituladaHa = 'Debe ser mayor a cero.'
+  if (titulada && !(numero(titulada) >= SUPERFICIE_MINIMA_HA && numero(titulada) <= SUPERFICIE_MAXIMA_HA))
+    errores.superficieTituladaHa = 'La superficie titulada debe estar entre 0,1 y 5.000 ha.'
   // El CI viene precargado con el del productor: solo, no obliga a tener título. La superficie titulada sí.
   if (titulada && !d.numeroTituloInra.trim()) errores.numeroTituloInra = 'Escribe el número de título.'
   return errores
